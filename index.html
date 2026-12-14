@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결선 대회 발표 순서 추첨</title>
+<meta name="claude:search" content="AI 교육 해커톤 결선 대회의 발표 순서를 제비뽑기로 정하는 추첨 화면입니다. 왼쪽에 12개 팀의 팀 번호, 팀명, 팀원 이름이 있고, 버튼을 누르면 오른쪽에 1부와 2부로 나뉜 발표 순서가 한 팀씩 채워집니다. 남색 바탕의 행사용 화면으로, 제비뽑기·랜덤 순서 뽑기·추첨기라고도 부릅니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:dark;--bg:#14275A;--panel:#0E1C44;--card:#1B3270;--ink:#fff;--muted:#A9C0EC;--dim:#5F7199;--blue:#0095DA;--sky:#5FC3F0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:20px clamp(16px,3vw,40px) 14px}
+header h1{margin:0;font-size:clamp(26px,3.2vw,44px);font-weight:800;line-height:1.05}
+header p{margin:0;color:var(--muted);font-weight:600;font-size:clamp(14px,1.3vw,18px)}
+.ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px}
+.ctl button{min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:800;font-size:17px}
+#one{background:var(--blue);color:#fff}
+#all{background:#fff;color:var(--bg)}
+#reset{background:transparent;color:var(--muted);border:2px solid var(--dim)}
+#reset.arm{color:#fff;border-color:#ff8fa3;background:#5a1f3a}
+.ctl button:disabled{opacity:.35;cursor:default}
+.ctl button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+</style>
+<header>
+  <h1>결선 대회 발표 순서 추첨</h1>
+  <p>2027. 1. 6.(수) · 1부 6팀, 2부 6팀</p>
+  <div class="ctl">
+    <button id="one">한 팀 뽑기</button>
+    <button id="all">남은 팀 모두 뽑기</button>
+    <button id="reset">처음부터</button>
+  </div>
+</header>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2vw,28px);padding:0 clamp(16px,3vw,40px) 24px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--panel);border-radius:18px;padding:18px clamp(14px,1.6vw,24px);display:flex;flex-direction:column}
+section h2{margin:0 0 12px;font-size:clamp(18px,1.6vw,22px);font-weight:800}
+section h2 small{color:var(--muted);font-weight:600;font-size:.75em;margin-left:8px}
+.teams{flex:1;display:grid;grid-template-rows:repeat(12,minmax(0,1fr));gap:6px}
+.t{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:9px 14px;border-radius:12px;background:var(--card);transition:opacity .4s,background .4s}
+.t .no{font-weight:800;color:var(--sky);font-size:clamp(17px,1.5vw,21px)}
+.t .nm{font-weight:800;font-size:clamp(17px,1.5vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .mb{color:var(--muted);font-weight:600;font-size:clamp(14px,1.2vw,17px);white-space:nowrap}
+.t.done{background:transparent;opacity:.45}
+.t .bd{font-weight:800;font-size:14px;color:#fff;background:var(--blue);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.t .bd:empty{display:none}
+.t.hot{background:var(--blue);opacity:1}
+.t.hot .no,.t.hot .mb{color:#fff}
+</style>
+<main>
+<section aria-label="참가 팀">
+  <h2>참가 팀 <small>팀 번호 · 팀명 · 팀원</small></h2>
+  <div class="teams" id="teams"></div>
+</section>
+
+<style>
+.parts{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.part{display:flex;flex-direction:column}
+@media(max-width:560px){.parts{grid-template-columns:minmax(0,1fr)}}
+.part h3{margin:0 0 8px;font-size:clamp(16px,1.4vw,19px);font-weight:800}
+.part h3 span{color:var(--muted);font-weight:600;margin-left:6px}
+.slots{flex:1;display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:8px}
+.s{display:grid;grid-template-columns:clamp(40px,3.6vw,60px) minmax(0,1fr);align-items:center;gap:12px;min-height:72px;padding:8px 16px;border-radius:14px;border:2px dashed var(--dim)}
+.s .o{font-weight:800;font-size:clamp(26px,2.6vw,40px);color:var(--muted);text-align:center}
+.s .who{display:grid;gap:2px}
+.s .a{font-weight:800;font-size:clamp(20px,1.75vw,28px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s .m b{color:var(--sky);margin-right:8px}
+.s .m{color:var(--muted);font-weight:600;font-size:clamp(15px,1.35vw,20px)}
+.s .wait{color:var(--dim);font-weight:600;font-size:clamp(15px,1.3vw,19px)}
+.s.fill{border:2px solid transparent;background:var(--card)}
+.s.fill .o{color:#fff}
+.s.new{animation:pop .6s ease-out}
+.s.spin{border-color:var(--blue)}
+@keyframes pop{0%{transform:scale(.92);background:var(--blue)}100%{transform:none}}
+</style>
+<section aria-label="추첨 결과">
+  <h2>추첨 결과 <small>발표 순서</small></h2>
+  <div class="parts">
+    <div class="part"><h3>1부<span>순서 1 ~ 6</span></h3><div class="slots" id="p1"></div></div>
+    <div class="part"><h3>2부<span>순서 7 ~ 12</span></h3><div class="slots" id="p2"></div></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const T = [
+  [1, '준서와하은', '이준서 · 김하은'],
+  [2, '26AI해커톤', '김도경 · 송태인'],
+  [3, '확실한팀', '박상현 · 김민서'],
+  [4, '팀1317', '신태준 · 이제우'],
+  [5, '혜캣톤', '김혜윤 · 김예온'],
+  [6, '00', '정하영 · 이서영'],
+  [7, '라이벌매쓰랩', '조상호 · 백민준'],
+  [8, '아이(AI)캔 두잇', '우선아 · 유지현'],
+  [9, '커피', '최현서 · 윤서연'],
+  [10, '지리는팀', '김규리 · 이지은'],
+  [11, 'AIn', '정성진 · 안지섭'],
+  [12, '야옹앤쬬닝', '박지연'],
+];
+const KEY = 'snue-final-draw-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let order = [];   // team numbers in drawn order
+let busy = false;
+try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(v) && v.every(n => n >= 1 && n <= 12)) order = v.slice(0, 12); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(order)); } catch (e) {} };
+const rnd = n => { // 편향 없는 정수 난수 (거부 표본추출)
+  const lim = Math.floor(0x100000000 / n) * n, a = new Uint32Array(1);
+  do { crypto.getRandomValues(a); } while (a[0] >= lim);
+  return a[0] % n;
+};
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const left = () => T.filter(t => !order.includes(t[0]));
+
+function slotHTML(i) {
+  const no = order[i];
+  if (!no) return `<div class="s" id="s${i}"><div class="o">${i + 1}</div><div class="who"><span class="wait">추첨 전</span></div></div>`;
+  const t = T[no - 1];
+  return `<div class="s fill" id="s${i}"><div class="o">${i + 1}</div><div class="who"><div class="a">${esc(t[1])}</div><div class="m"><b>${t[0]}팀</b>${esc(t[2])}</div></div></div>`;
+}
+function render(newIdx) {
+  $('teams').innerHTML = T.map(t => {
+    const o = order.indexOf(t[0]);
+    return `<div class="t${o >= 0 ? ' done' : ''}" id="t${t[0]}""><span class="no">${t[0]}팀</span><span class="nm">${esc(t[1])}</span><span class="mb">${esc(t[2])}</span><span class="bd">${o >= 0 ? (o + 1) + '번' : ''}</span></div>`;
+  }).join('');
+  $('p1').innerHTML = [0,1,2,3,4,5].map(slotHTML).join('');
+  $('p2').innerHTML = [6,7,8,9,10,11].map(slotHTML).join('');
+  if (newIdx != null) $('s' + newIdx)?.classList.add('new');
+  const full = order.length >= 12;
+  $('one').disabled = full || busy; $('all').disabled = full || busy;
+}
+
+function drawOne(fast, quick) {
+  return new Promise(res => {
+    const pool = left(); if (!pool.length) return res();
+    const idx = order.length;
+    const pick = shuffle(shuffle(pool))[rnd(pool.length)][0];
+    const slot = $('s' + idx);
+    if (fast || matchMedia('(prefers-reduced-motion: reduce)').matches) { order.push(pick); save(); render(idx); return res(); }
+    slot.classList.add('spin');
+    // 바퀴마다 남은 팀을 새로 섞어 한 번씩만 강조(위치는 흩어지고 횟수는 고르게), 마지막에 정해진 팀에서 멈춤
+    const L = pool.length, ids = pool.map(t => t[0]);
+    const laps = L === 1 ? 0 : (quick ? 1 : (L >= 6 ? 2 : 3));
+    const seq = [];
+    const push = arr => { for (const x of arr) seq.push(x); };
+    for (let k = 0; k < laps; k++) {
+      let lap = shuffle(ids);
+      if (seq.length && lap[0] === seq[seq.length - 1]) lap.push(lap.shift());
+      push(lap);
+    }
+    let tail = shuffle(ids.filter(x => x !== pick)).slice(0, rnd(L));
+    if (seq.length && tail.length && tail[0] === seq[seq.length - 1]) tail.push(tail.shift());
+    push(tail); seq.push(pick);
+    if (seq.length > 1 && seq[seq.length - 2] === pick) seq.splice(seq.length - 2, 1);
+    const total = seq.length - 1;
+    let n = 0;
+    const tick = () => {
+      document.querySelectorAll('.t.hot').forEach(e => e.classList.remove('hot'));
+      const t = T[seq[n] - 1];
+      $('t' + t[0])?.classList.add('hot');
+      slot.querySelector('.who').innerHTML = `<div class="a">${esc(t[1])}</div><div class="m"><b>${t[0]}팀</b>${esc(t[2])}</div>`;
+      if (n < total) { n++; const r = n / Math.max(total, 1); setTimeout(tick, (quick ? 30 : 45) + (quick ? 120 : 260) * r * r * r); }
+      else setTimeout(() => { order.push(pick); save(); render(idx); res(); }, quick ? 250 : 500);
+    };
+    tick();
+  });
+}
+async function run(all) {
+  if (busy) return; busy = true; disarm(); render();
+  if (all) { while (left().length) await drawOne(false, true); }
+  else await drawOne(false);
+  busy = false; render();
+}
+let armT = null;
+function disarm() { clearTimeout(armT); $('reset').classList.remove('arm'); $('reset').textContent = '처음부터'; }
+$('one').addEventListener('click', () => run(false));
+$('all').addEventListener('click', () => run(true));
+$('reset').addEventListener('click', () => {
+  if (busy) return;
+  const b = $('reset');
+  if (!b.classList.contains('arm')) {
+    b.classList.add('arm'); b.textContent = '한 번 더 누르면 초기화';
+    armT = setTimeout(disarm, 3000); return;
+  }
+  disarm(); order = []; save(); render();
+});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !e.repeat && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); if (order.length < 12) run(false); }
+});
+render();
+}
+</script>
+</body>
+</html>
